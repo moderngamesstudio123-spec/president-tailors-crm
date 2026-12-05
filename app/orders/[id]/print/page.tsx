@@ -32,6 +32,7 @@ function PrintBillContent() {
   const router = useRouter();
   const [order, setOrder] = useState<BillOrder | null>(null);
   const [loading, setLoading] = useState(true);
+  const [paperMode, setPaperMode] = useState<"thermal" | "a4">("thermal");
 
   useEffect(() => {
     async function load() {
@@ -88,10 +89,24 @@ function PrintBillContent() {
     deliveryDate: order.deliveryDate,
   });
 
+  const isThermal = paperMode === "thermal";
+
   return (
     <div className="min-h-screen bg-slate-100 py-6 px-4 print:bg-white print:p-0">
+      <style jsx global>{`
+        @media print {
+          @page {
+            margin: ${isThermal ? "2mm" : "10mm"};
+          }
+          body {
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+        }
+      `}</style>
+
       {/* Action Toolbar (Hidden when printing) */}
-      <div className="max-w-xl mx-auto mb-4 flex items-center justify-between gap-2 print:hidden">
+      <div className="max-w-xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
         <button
           onClick={() => router.back()}
           className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold px-3.5 py-2 rounded-xl cursor-pointer"
@@ -100,75 +115,107 @@ function PrintBillContent() {
           Back
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex rounded-xl border border-slate-300 bg-white p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setPaperMode("thermal")}
+              className={`px-2.5 py-1.5 rounded-lg cursor-pointer ${
+                isThermal ? "bg-slate-900 text-white" : "text-slate-600"
+              }`}
+            >
+              Thermal (B&W)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaperMode("a4")}
+              className={`px-2.5 py-1.5 rounded-lg cursor-pointer ${
+                !isThermal ? "bg-slate-900 text-white" : "text-slate-600"
+              }`}
+            >
+              A4 / Full
+            </button>
+          </div>
+
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-xs"
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-xs"
           >
             <MessageCircle className="w-4 h-4" />
-            WhatsApp Bill
+            WhatsApp
           </a>
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-xs cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            Print Bill
+            Print
           </button>
         </div>
       </div>
 
       {/* Printable Bill Sheet */}
-      <div className="max-w-xl mx-auto bg-white border-2 border-slate-800 rounded-xl overflow-hidden shadow-md print:shadow-none print:rounded-none print:border-slate-900">
-        {/* Bill Header */}
-        <div className="bg-indigo-900 text-white px-5 py-4 text-center print:bg-white print:text-slate-900 print:border-b-2 print:border-slate-900">
-          <div className="flex items-center justify-center gap-2">
-            <Scissors className="w-5 h-5 text-amber-300 print:text-slate-900" />
-            <h1 className="text-2xl font-extrabold tracking-wide uppercase">
+      <div
+        className={`mx-auto bg-white border-2 border-black overflow-hidden shadow-md print:shadow-none print:border-black ${
+          isThermal ? "max-w-[300px] text-xs" : "max-w-xl rounded-xl text-sm print:rounded-none"
+        }`}
+      >
+        {/* Header (Pure B&W for crisp thermal print) */}
+        <div
+          className={`px-3 py-3 text-center border-b-2 border-dashed border-black ${
+            isThermal
+              ? "bg-white text-black"
+              : "bg-slate-950 text-white print:bg-white print:text-black"
+          }`}
+        >
+          <div className="flex items-center justify-center gap-1.5">
+            <Scissors className={isThermal ? "w-4 h-4 text-black" : "w-5 h-5 text-amber-400 print:text-black"} />
+            <h1 className={`${isThermal ? "text-base" : "text-2xl"} font-extrabold tracking-wide uppercase`}>
               New President Tailors
             </h1>
           </div>
-          <p className="text-xs font-bold tracking-widest uppercase text-amber-300 print:text-slate-700 mt-0.5">
+          <p className="text-[10px] font-bold tracking-wider uppercase mt-0.5">
             Specialist in : Gents Garments
           </p>
-          <p className="text-[11px] text-indigo-100 print:text-slate-600 mt-1">
-            Shop No. 8-4-544/59/8/A, Sultan Nagar, Erragadda, Hyderabad - 18
+          <p className="text-[10px] mt-0.5 leading-tight">
+            Shop No. 8-4-544/59/8/A, Sultan Nagar, Erragadda, Hyd-18
           </p>
-          <p className="text-xs font-semibold text-white print:text-slate-800 mt-0.5">
+          <p className="text-[11px] font-bold mt-0.5">
             Prop: Nadeemuddin • Ph: 9989443514
           </p>
         </div>
 
-        {/* Bill Meta */}
-        <div className="p-5 space-y-4 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        {/* Body */}
+        <div className={`${isThermal ? "p-3 space-y-2.5" : "p-5 space-y-4"} text-black`}>
+          {/* Bill No & Dates */}
+          <div className="flex items-start justify-between gap-2 border-b border-dashed border-black pb-2">
             <div>
-              <span className="text-xs font-bold text-slate-500 uppercase">Bill No: </span>
-              <span className="text-xl font-extrabold font-mono text-rose-600 print:text-slate-900">
-                {order.billNumber ?? "—"}
+              <span className="text-[10px] font-bold uppercase">Bill No: </span>
+              <span className={`${isThermal ? "text-base" : "text-xl"} font-extrabold font-mono`}>
+                #{order.billNumber ?? "—"}
               </span>
             </div>
-            <div className="text-right text-xs space-y-0.5">
+            <div className="text-right text-[11px] space-y-0.5">
               <p>
-                <span className="font-semibold text-slate-500">Date:</span>{" "}
-                <span className="font-bold text-slate-900">
+                <span className="font-semibold">Date:</span>{" "}
+                <span className="font-bold">
                   {new Date(order.createdAt).toLocaleDateString("en-IN", {
                     day: "2-digit",
                     month: "short",
-                    year: "numeric",
+                    year: "2-digit",
                   })}
                 </span>
               </p>
               <p>
-                <span className="font-semibold text-slate-500">D.Date:</span>{" "}
-                <span className="font-bold text-slate-900">
+                <span className="font-semibold">D.Date:</span>{" "}
+                <span className="font-bold">
                   {order.deliveryDate
                     ? new Date(order.deliveryDate).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
-                        year: "numeric",
+                        year: "2-digit",
                       })
                     : "—"}
                 </span>
@@ -176,41 +223,31 @@ function PrintBillContent() {
             </div>
           </div>
 
-          {/* Customer Details */}
-          <div className="grid grid-cols-2 gap-2 text-sm border-b border-slate-200 pb-3">
-            <div>
-              <span className="text-xs font-semibold text-slate-500">Name: </span>
-              <span className="font-bold text-slate-900">{order.member.name}</span>
-              {order.member.family.serialNumber && (
-                <span className="ml-1.5 text-xs font-mono text-slate-500">
-                  (S.No #{order.member.family.serialNumber})
-                </span>
-              )}
-            </div>
-            <div className="text-right">
-              <span className="text-xs font-semibold text-slate-500">Ph: </span>
-              <span className="font-mono font-bold text-slate-900">{phone}</span>
-            </div>
+          {/* Customer */}
+          <div className="border-b border-dashed border-black pb-2 space-y-0.5">
+            <p className="font-bold">
+              Name: {order.member.name}
+              {order.member.family.serialNumber ? ` (S.No #${order.member.family.serialNumber})` : ""}
+            </p>
+            <p className="font-mono font-semibold">Ph: {phone}</p>
           </div>
 
-          {/* Particulars Table */}
-          <table className="w-full border-collapse border border-slate-300 text-sm">
+          {/* Particulars */}
+          <table className="w-full border-collapse border border-black">
             <thead>
-              <tr className="bg-slate-100">
-                <th className="border border-slate-300 px-3 py-2 text-left font-bold text-slate-700">
-                  PARTICULARS
-                </th>
-                <th className="border border-slate-300 px-3 py-2 text-right font-bold text-slate-700 w-28">
-                  AMOUNT
+              <tr className="border-b border-black">
+                <th className="px-2 py-1.5 text-left font-bold">PARTICULARS</th>
+                <th className="px-2 py-1.5 text-right font-bold w-20 border-l border-black">
+                  AMT
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="border border-slate-300 px-3 py-4 font-semibold text-slate-900 align-top min-h-[80px]">
+                <td className="px-2 py-2.5 font-semibold align-top">
                   {order.garmentSummary}
                 </td>
-                <td className="border border-slate-300 px-3 py-4 text-right font-bold text-slate-900 align-top">
+                <td className="px-2 py-2.5 text-right font-bold align-top border-l border-black">
                   {order.totalAmount !== null ? `₹${total}` : "—"}
                 </td>
               </tr>
@@ -218,35 +255,28 @@ function PrintBillContent() {
           </table>
 
           {/* Totals */}
-          <div className="flex justify-end">
-            <div className="w-56 border border-slate-300 rounded-lg overflow-hidden text-sm">
-              <div className="flex justify-between px-3 py-1.5 bg-sky-50 border-b border-slate-300">
-                <span className="font-bold text-slate-700">TOTAL</span>
-                <span className="font-extrabold text-slate-900">
-                  {order.totalAmount !== null ? `₹${total}` : "—"}
-                </span>
-              </div>
-              <div className="flex justify-between px-3 py-1.5 bg-emerald-50 border-b border-slate-300">
-                <span className="font-bold text-slate-700">ADVANCE</span>
-                <span className="font-bold text-emerald-800">₹{advance}</span>
-              </div>
-              <div className="flex justify-between px-3 py-1.5 bg-rose-50">
-                <span className="font-bold text-rose-800">BALANCE</span>
-                <span className="font-extrabold text-rose-800">₹{balance}</span>
-              </div>
+          <div className="border border-black divide-y divide-black font-bold">
+            <div className="flex justify-between px-2.5 py-1">
+              <span>TOTAL</span>
+              <span>{order.totalAmount !== null ? `₹${total}` : "—"}</span>
+            </div>
+            <div className="flex justify-between px-2.5 py-1">
+              <span>ADVANCE</span>
+              <span>₹{advance}</span>
+            </div>
+            <div className="flex justify-between px-2.5 py-1.5 text-sm">
+              <span>BALANCE</span>
+              <span>₹{balance}</span>
             </div>
           </div>
 
-          {/* Footer Terms & Signature */}
-          <div className="pt-4 border-t border-slate-200 flex items-end justify-between gap-4 text-[11px] text-slate-600">
-            <div className="space-y-0.5">
-              <p className="font-semibold text-slate-800">50% Advance pay before stitching.</p>
-              <p>Note: If delivery is not taken within 30 days we are not responsible.</p>
-              <p className="font-bold text-rose-700">Sunday Holiday</p>
-            </div>
-            <div className="text-right shrink-0">
-              <p className="font-bold text-slate-800 mb-5">For PRESIDENT TAILORS</p>
-              <p className="border-t border-slate-400 pt-1 px-4 text-slate-600">Signature</p>
+          {/* Footer Terms */}
+          <div className="pt-2 border-t border-dashed border-black text-[10px] space-y-1">
+            <p className="font-bold">50% Advance pay before stitching.</p>
+            <p>If delivery is not taken within 30 days we are not responsible.</p>
+            <p className="font-bold uppercase">Sunday Holiday • Thank You!</p>
+            <div className="pt-4 text-right font-bold">
+              For PRESIDENT TAILORS (Sign)
             </div>
           </div>
         </div>
