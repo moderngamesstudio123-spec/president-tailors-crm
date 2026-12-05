@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Family {
+  id           String   @id @default(cuid())
+  serialNumber String?  @unique
+  phone        String   @unique
+  headName     String
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  members      Member[]
+
+  @@index([phone])
+  @@index([headName])
+  @@index([serialNumber])
+}
+
+model Member {
+  id           String        @id @default(cuid())
+  familyId     String
+  family       Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  name         String
+  relation     String        @default("Self")
+  phone        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  measurements Measurement[]
+  notes        Note[]
+  orders       Order[]
+
+  @@index([name])
+  @@index([familyId])
+}
+
+model Measurement {
+  id          String   @id @default(cuid())
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  garmentType String
+  label       String?
+  data        String
+  unit        String   @default("inch")
+  recordedAt  DateTime @default(now())
+
+  @@index([memberId, garmentType, recordedAt])
+}
+
+model Note {
+  id            String   @id @default(cuid())
+  memberId      String
+  member        Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  text          String?
+  audioUrl      String?
+  audioDuration Int?
+  garmentTag    String?
+  createdAt     DateTime @default(now())
+
+  @@index([memberId, createdAt])
+}
+
+model Order {
+  id             String    @id @default(cuid())
+  billNumber     String?   @unique
+  memberId       String
+  member         Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  garmentSummary String
+  status         String    @default("PENDING")
+  totalAmount    Float?
+  advancePaid    Float?
+  deliveryDate   DateTime?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([billNumber])
+  @@index([status, deliveryDate])
+  @@index([memberId, createdAt])
+}
