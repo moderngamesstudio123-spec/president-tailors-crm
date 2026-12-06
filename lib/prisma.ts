@@ -4,7 +4,15 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL;
+let dbUrl =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL ||
+  "";
+
+if (dbUrl.includes(":6543") && !dbUrl.includes("pgbouncer=true")) {
+  dbUrl += (dbUrl.includes("?") ? "&" : "?") + "pgbouncer=true";
+}
 
 export const prisma =
   globalForPrisma.prisma ??

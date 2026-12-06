@@ -122,6 +122,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ family }, { status: 201 });
   } catch (error) {
     console.error("POST /api/families error:", error);
-    return NextResponse.json({ error: "Failed to create customer" }, { status: 500 });
+    const msg = error instanceof Error ? error.message : "Failed to create customer";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
