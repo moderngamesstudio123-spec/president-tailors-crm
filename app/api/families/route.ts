@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, resolvedDbUrl } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
@@ -123,6 +123,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("POST /api/families error:", error);
     const msg = error instanceof Error ? error.message : "Failed to create customer";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const prefix = resolvedDbUrl ? resolvedDbUrl.slice(0, 14) : "EMPTY";
+    return NextResponse.json({ error: `${msg} [DB prefix: ${prefix}]` }, { status: 500 });
   }
 }
