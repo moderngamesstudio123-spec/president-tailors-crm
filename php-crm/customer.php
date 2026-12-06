@@ -65,6 +65,17 @@ $latestMeasure = $measurements[0] ?? null;
 $latestData = $latestMeasure ? (json_decode($latestMeasure['data'], true) ?? []) : [];
 $pastMeasures = array_slice($measurements, 1);
 $statuses = getOrderStatuses();
+$garmentIcons = [
+    'SHIRT' => '👔',
+    'PANT' => '👖',
+    'N_SHIRT' => '👕',
+    'PAIJAMA' => '🩳',
+    'PATHANI' => '🕌',
+    'SAFARI' => '🧥',
+    'SUIT' => '🤵',
+    'SHERWANI' => '👑',
+    'CUSTOM' => '✂️',
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -130,7 +141,7 @@ $statuses = getOrderStatuses();
           <?php foreach ($garments as $g): $isG = ($g['type'] === $garmentConfig['type']); ?>
             <a href="customer.php?id=<?= urlencode($familyId) ?>&member=<?= urlencode($activeMemberId) ?>&garment=<?= urlencode($g['type']) ?>"
                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap border transition <?= $isG ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' ?>">
-              <?= htmlspecialchars($g['shortLabel']) ?>
+              <?= ($garmentIcons[$g['type']] ?? '') . ' ' . htmlspecialchars($g['shortLabel']) ?>
             </a>
           <?php endforeach; ?>
         </div>
@@ -185,9 +196,9 @@ $statuses = getOrderStatuses();
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 <?php foreach ($garmentConfig['fields'] as $f): $v = $latestData[$f['key']] ?? ''; if ($v === '') continue; ?>
-                  <div class="bg-white rounded-lg border border-indigo-100 px-3 py-2">
-                    <p class="text-[11px] text-slate-500 font-medium"><?= htmlspecialchars($f['label']) ?></p>
-                    <p class="text-base font-bold text-slate-900"><?= htmlspecialchars($v) ?></p>
+                  <div class="bg-white rounded-xl border border-indigo-200/80 px-3.5 py-2.5 shadow-sm">
+                    <p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide"><?= htmlspecialchars($f['label']) ?></p>
+                    <p class="text-xl font-extrabold text-slate-950 tabular-nums mt-0.5"><?= htmlspecialchars($v) ?></p>
                   </div>
                 <?php endforeach; ?>
               </div>

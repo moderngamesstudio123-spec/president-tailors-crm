@@ -68,6 +68,18 @@ interface FamilyData {
   members: MemberData[];
 }
 
+const GARMENT_ICONS: Record<string, string> = {
+  SHIRT: "👔",
+  PANT: "👖",
+  N_SHIRT: "👕",
+  PAIJAMA: "🩳",
+  PATHANI: "🕌",
+  SAFARI: "🧥",
+  SUIT: "🤵",
+  SHERWANI: "👑",
+  CUSTOM: "✂️",
+};
+
 export default function FamilyProfile() {
   const params = useParams<{ id: string }>();
   const familyId = params.id;
@@ -391,6 +403,7 @@ export default function FamilyProfile() {
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
+                      {GARMENT_ICONS[g.type] ? `${GARMENT_ICONS[g.type]} ` : ""}
                       {g.shortLabel}
                       {count > 0 && (
                         <span
@@ -524,12 +537,12 @@ export default function FamilyProfile() {
                         return (
                           <div
                             key={field.key}
-                            className="bg-white rounded-lg border border-indigo-100 px-3 py-2"
+                            className="bg-white rounded-xl border border-indigo-200/80 px-3.5 py-2.5 shadow-2xs"
                           >
-                            <p className="text-[11px] text-slate-500 font-medium">
+                            <p className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">
                               {field.label}
                             </p>
-                            <p className="text-base font-bold text-slate-900">{val}</p>
+                            <p className="text-xl font-extrabold text-slate-950 tabular-nums mt-0.5">{val}</p>
                           </div>
                         );
                       })}

@@ -18,6 +18,17 @@ $ordersStmt = $db->query("
 $orders = $ordersStmt->fetchAll();
 $readyCount = count(array_filter($orders, fn($o) => $o['status'] === 'READY'));
 $statuses = getOrderStatuses();
+
+function getDeliveryBadgePhp(?string $dateStr): ?array {
+    if (!$dateStr) return null;
+    $today = strtotime(date('Y-m-d'));
+    $target = strtotime(date('Y-m-d', strtotime($dateStr)));
+    $diff = (int)round(($target - $today) / 86400);
+    if ($diff < 0) return ['text' => 'Overdue', 'cls' => 'bg-rose-600 text-white'];
+    if ($diff === 0) return ['text' => 'Today!', 'cls' => 'bg-amber-500 text-slate-950 animate-pulse'];
+    if ($diff === 1) return ['text' => 'Tomorrow', 'cls' => 'bg-amber-100 text-amber-900 border border-amber-300'];
+    return null;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -58,7 +69,7 @@ $statuses = getOrderStatuses();
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-6xl mx-auto px-4 py-6 pb-24 sm:pb-6 space-y-6">
     <!-- Search + KPIs -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
       <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-center">
@@ -108,7 +119,7 @@ $statuses = getOrderStatuses();
       </section>
 
       <!-- Right: Pending Bills -->
-      <section class="space-y-3">
+      <section id="pending-bills-section" class="space-y-3">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">
           Pending Bills (<?= count($orders) ?>)
         </h2>
@@ -159,7 +170,12 @@ $statuses = getOrderStatuses();
                 <p class="text-sm text-slate-800 font-semibold"><?= htmlspecialchars($order['garment_summary']) ?></p>
 
                 <div class="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
-                  <span><?= !empty($order['delivery_date']) ? 'D.Date: ' . date('d M', strtotime($order['delivery_date'])) : 'No delivery date' ?></span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span><?= !empty($order['delivery_date']) ? 'D.Date: ' . date('d M', strtotime($order['delivery_date'])) : 'No delivery date' ?></span>
+                    <?php if ($badge = getDeliveryBadgePhp($order['delivery_date'] ?? null)): ?>
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded <?= $badge['cls'] ?>"><?= $badge['text'] ?></span>
+                    <?php endif; ?>
+                  </div>
                   <?php if ($total !== null): ?>
                     <span class="font-semibold text-slate-700">
                       ₹<?= $total ?><?= $bal > 0 ? " <span class='text-rose-600'>• Bal ₹$bal</span>" : '' ?>
@@ -184,6 +200,19 @@ $statuses = getOrderStatuses();
       </section>
     </div>
   </main>
+
+  <!-- Mobile Thumb-Friendly Bottom Bar -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-3 py-2 flex items-center justify-around gap-2 text-xs font-bold">
+    <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});document.getElementById('search-input').focus();" class="flex-1 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer">
+      🔍 Search
+    </button>
+    <button type="button" onclick="openNewCustomerModal()" class="flex-1 py-1.5 rounded-xl bg-amber-500 text-slate-950 shadow-sm cursor-pointer">
+      + New Customer
+    </button>
+    <button type="button" onclick="document.getElementById('pending-bills-section').scrollIntoView({behavior:'smooth'});" class="flex-1 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer">
+      📋 Pending (<?= count($orders) ?>)
+    </button>
+  </nav>
 
   <!-- New Customer Modal -->
   <div id="new-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">

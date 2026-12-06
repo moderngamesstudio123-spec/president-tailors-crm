@@ -75,6 +75,19 @@ const STATUS_BORDER: Record<string, string> = {
   DELIVERED: "border-l-slate-400",
 };
 
+function getDeliveryBadge(dateStr: string | null): { text: string; cls: string } | null {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const target = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { text: "Overdue", cls: "bg-rose-600 text-white" };
+  if (diffDays === 0) return { text: "Today!", cls: "bg-amber-500 text-slate-950 animate-pulse" };
+  if (diffDays === 1) return { text: "Tomorrow", cls: "bg-amber-100 text-amber-900 border border-amber-300" };
+  return null;
+}
+
 export default function TailorCRM() {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -235,7 +248,7 @@ export default function TailorCRM() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <main className="max-w-6xl mx-auto px-4 py-6 pb-24 sm:pb-6 space-y-6">
         {/* Quick Stats + Hero Search */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col justify-center">
@@ -439,7 +452,7 @@ export default function TailorCRM() {
           </section>
 
           {/* Right: Active / Pending Orders */}
-          <section className="space-y-3">
+          <section id="pending-bills-section" className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-600" />
               Pending Bills ({orders.length})
@@ -503,14 +516,24 @@ export default function TailorCRM() {
                       </p>
 
                       <div className="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
-                        <span>
-                          {order.deliveryDate
-                            ? `D.Date: ${new Date(order.deliveryDate).toLocaleDateString("en-IN", {
-                                day: "numeric",
-                                month: "short",
-                              })}`
-                            : "No delivery date"}
-                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span>
+                            {order.deliveryDate
+                              ? `D.Date: ${new Date(order.deliveryDate).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                })}`
+                              : "No delivery date"}
+                          </span>
+                          {(() => {
+                            const badge = getDeliveryBadge(order.deliveryDate);
+                            return badge ? (
+                              <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded ${badge.cls}`}>
+                                {badge.text}
+                              </span>
+                            ) : null;
+                          })()}
+                        </div>
                         {order.totalAmount !== null && (
                           <span className="font-semibold text-slate-700 tabular-nums">
                             ₹{order.totalAmount}
@@ -558,6 +581,47 @@ export default function TailorCRM() {
           </section>
         </div>
       </main>
+
+      {/* Mobile Thumb-Friendly Bottom Bar */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-3 py-2 flex items-center justify-around gap-2 text-xs font-bold">
+        <button
+          type="button"
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            document.getElementById("customer-search")?.focus();
+          }}
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer"
+        >
+          <Search className="w-4 h-4 text-amber-400" />
+          <span>Search</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setNewSerial("");
+            setNewPhone(query.match(/^\d{6,}$/) ? query : "");
+            setNewName(query && !query.match(/^\d+$/) ? query : "");
+            setNewAddress("");
+            setCreateError("");
+            setExistingFamilyId(null);
+            setShowNewModal(true);
+          }}
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 shadow-sm cursor-pointer"
+        >
+          <UserPlus className="w-4 h-4" />
+          <span>New Customer</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            document.getElementById("pending-bills-section")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer"
+        >
+          <Clock className="w-4 h-4 text-amber-400" />
+          <span>Pending ({orders.length})</span>
+        </button>
+      </nav>
 
       {/* New Customer Modal */}
       {showNewModal && (
