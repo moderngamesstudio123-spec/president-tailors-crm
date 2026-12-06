@@ -6,10 +6,8 @@ const globalForPrisma = globalThis as unknown as {
 
 function cleanDbUrl(raw: string | undefined): string {
   if (!raw) return "";
-  let s = raw.trim();
-  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
-    s = s.slice(1, -1).trim();
-  }
+  const match = raw.match(/postgres(?:ql)?:\/\/[^\s"']+/);
+  let s = match ? match[0].trim() : raw.trim();
   if (s.includes(":6543") && !s.includes("pgbouncer=true")) {
     s += (s.includes("?") ? "&" : "?") + "pgbouncer=true";
   }
