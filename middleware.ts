@@ -4,10 +4,13 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Allow static files & auth endpoints
+  // Allow static files, PWA assets & auth endpoints
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/pwa-icon") ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/sw.js" ||
     pathname === "/favicon.ico"
   ) {
     return NextResponse.next();

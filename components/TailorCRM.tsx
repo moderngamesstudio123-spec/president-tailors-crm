@@ -195,25 +195,25 @@ export default function TailorCRM() {
   const readyCount = orders.filter((o) => o.status === "READY").length;
 
   return (
-    <div className="min-h-screen bg-slate-100/80">
-      {/* Bespoke Dark Navy Top Bar */}
-      <header className="sticky top-0 z-20 bg-slate-950 text-white border-b border-slate-800 shadow-md">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-slate-50">
+      {/* Clean Light Professional Top Bar */}
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-md">
+            <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
               <Scissors className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
                   New President Tailors
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
                   <Sparkles className="w-2.5 h-2.5" />
                   Gents Specialist
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Prop: Nadeemuddin • Ph: 9989443514 • Hyderabad
               </p>
             </div>
@@ -230,7 +230,7 @@ export default function TailorCRM() {
                 setExistingFamilyId(null);
                 setShowNewModal(true);
               }}
-              className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>New Customer</span>
@@ -239,7 +239,7 @@ export default function TailorCRM() {
             <button
               onClick={handleLogout}
               title="Logout"
-              className="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -384,7 +384,7 @@ export default function TailorCRM() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
-                          <div className="w-11 h-11 rounded-xl bg-slate-900 text-amber-400 font-extrabold text-sm flex items-center justify-center shrink-0">
+                          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-extrabold text-sm flex items-center justify-center shrink-0">
                             {initials || "PT"}
                           </div>
                           <div className="space-y-1">
@@ -582,17 +582,17 @@ export default function TailorCRM() {
         </div>
       </main>
 
-      {/* Mobile Thumb-Friendly Bottom Bar */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-3 py-2 flex items-center justify-around gap-2 text-xs font-bold">
+      {/* Mobile Thumb-Friendly Light Bottom Bar */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg px-3 py-2 flex items-center justify-around gap-2 text-xs font-bold">
         <button
           type="button"
           onClick={() => {
             window.scrollTo({ top: 0, behavior: "smooth" });
             document.getElementById("customer-search")?.focus();
           }}
-          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer"
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
         >
-          <Search className="w-4 h-4 text-amber-400" />
+          <Search className="w-4 h-4 text-blue-600" />
           <span>Search</span>
         </button>
         <button
@@ -606,7 +606,7 @@ export default function TailorCRM() {
             setExistingFamilyId(null);
             setShowNewModal(true);
           }}
-          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 shadow-sm cursor-pointer"
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-blue-600 text-white shadow-sm cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           <span>New Customer</span>
@@ -616,9 +616,9 @@ export default function TailorCRM() {
           onClick={() => {
             document.getElementById("pending-bills-section")?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 cursor-pointer"
+          className="flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
         >
-          <Clock className="w-4 h-4 text-amber-400" />
+          <Clock className="w-4 h-4 text-blue-600" />
           <span>Pending ({orders.length})</span>
         </button>
       </nav>
@@ -718,7 +718,7 @@ export default function TailorCRM() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-5 py-2 text-sm font-bold bg-slate-900 hover:bg-slate-800 text-amber-400 rounded-xl disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-50 cursor-pointer"
                 >
                   {creating ? "Saving..." : "Save & Open Profile"}
                 </button>

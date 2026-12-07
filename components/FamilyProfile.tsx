@@ -288,14 +288,14 @@ export default function FamilyProfile() {
   const latestData = latestMeasurement ? parseMeasureData(latestMeasurement.data) : null;
 
   return (
-    <div className="min-h-screen bg-slate-100/80 pb-12">
-      {/* Bespoke Dark Navy Sticky Header */}
-      <header className="sticky top-0 z-20 bg-slate-950 text-white border-b border-slate-800 shadow-md">
+    <div className="min-h-screen bg-slate-50 pb-12">
+      {/* Clean Light Professional Sticky Header */}
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/"
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shrink-0"
               aria-label="Back to search"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -303,31 +303,31 @@ export default function FamilyProfile() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 {family.serialNumber && (
-                  <span className="inline-flex items-center gap-0.5 text-xs font-mono font-bold bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md">
+                  <span className="inline-flex items-center gap-0.5 text-xs font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">
                     <Hash className="w-3 h-3" />
                     {family.serialNumber}
                   </span>
                 )}
-                <h1 className="text-lg font-extrabold text-white truncate">
+                <h1 className="text-lg font-extrabold text-slate-900 truncate">
                   {family.headName}
                 </h1>
                 <a
                   href={`tel:${family.phone}`}
-                  className="inline-flex items-center gap-1 text-xs font-mono font-semibold bg-slate-800 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full"
+                  className="inline-flex items-center gap-1 text-xs font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full"
                 >
-                  <Phone className="w-3 h-3" />
+                  <Phone className="w-3 h-3 text-blue-600" />
                   {family.phone}
                 </a>
               </div>
               {family.address && (
-                <p className="text-xs text-slate-400 truncate mt-0.5">{family.address}</p>
+                <p className="text-xs text-slate-500 truncate mt-0.5">{family.address}</p>
               )}
             </div>
           </div>
 
           <button
             onClick={() => setShowMemberModal(true)}
-            className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Add Member</span>
@@ -347,12 +347,12 @@ export default function FamilyProfile() {
                 }}
                 className={`px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border transition cursor-pointer ${
                   active
-                    ? "bg-white text-slate-950 border-white shadow-sm"
-                    : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                    : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
                 }`}
               >
                 {m.name}{" "}
-                <span className={active ? "text-slate-500" : "text-slate-500"}>
+                <span className={active ? "text-blue-100" : "text-slate-400"}>
                   ({m.relation})
                 </span>
               </button>
@@ -399,7 +399,7 @@ export default function FamilyProfile() {
                       }}
                       className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap border transition cursor-pointer ${
                         active
-                          ? "bg-slate-900 text-white border-slate-900"
+                          ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -616,7 +616,7 @@ export default function FamilyProfile() {
                 </h3>
                 <button
                   onClick={() => setShowOrderModal(true)}
-                  className="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   New Order

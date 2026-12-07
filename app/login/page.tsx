@@ -33,22 +33,22 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
-        {/* Shop Banner */}
-        <div className="bg-gradient-to-r from-indigo-700 to-indigo-900 px-6 py-6 text-white text-center space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center border border-white/20">
-            <Scissors className="w-7 h-7 text-amber-300" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/70 to-slate-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        {/* Clean Light Professional Banner */}
+        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-6 text-white text-center space-y-2">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-white text-blue-600 flex items-center justify-center shadow-sm">
+            <Scissors className="w-7 h-7" />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight">
               New President Tailors
             </h1>
-            <p className="text-xs text-indigo-200 uppercase tracking-widest font-semibold mt-0.5">
+            <p className="text-xs text-blue-100 uppercase tracking-widest font-semibold mt-0.5">
               Specialist in Gents Garments
             </p>
           </div>
-          <p className="text-xs text-indigo-200/90 flex items-center justify-center gap-1">
+          <p className="text-xs text-blue-100 flex items-center justify-center gap-1">
             <Phone className="w-3 h-3" />
             Prop: Nadeemuddin • 9989443514
           </p>
@@ -109,7 +109,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Logging in..." : "Login to CRM →"}
           </button>
